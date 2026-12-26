@@ -20,6 +20,7 @@ import { getItems } from "./api";
 import { EquipmentList } from "./components/EquipmentList";
 import { listAvailable } from "./domain/borrowRules";
 import { useQuery } from "@tanstack/react-query";
+import { AddForm } from "./components/AddForm";
 
 export default function App() {
 
@@ -66,6 +67,8 @@ export default function App() {
       <p> 
         มีอุปกรณ์ {items && items.length} รายการ · ว่าง {items && availableCount} 
       </p>
+
+      <AddForm />
 
       {items && <EquipmentList items={items} />}
     </main>
