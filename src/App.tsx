@@ -14,10 +14,57 @@
 //
 // CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 
+import { useEffect, useState } from "react";
+import type { Equipment } from "./types";
+import { getItems } from "./api";
+import { EquipmentList } from "./components/EquipmentList";
+import { listAvailable } from "./domain/borrowRules";
+
 export default function App() {
+
+  const [items, setItems] = useState<Equipment[]>([])
+  const [loading, setLoading] = useState<boolean>(true)
+  const [error, setError] = useState<string>("")
+  const availableCount = listAvailable(items).length;
+
+  useEffect(() => {
+    let ignore = false;
+    async function load() {
+      try {
+        const data = await getItems();
+        if (!ignore) setItems(data);
+      } catch (err) {
+        if (!ignore && err instanceof Error) setError(err.message);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
+    load();
+    return () => { ignore = true; };
+  }, []);
+
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      {loading && <p>กำลังโหลด...</p>}
+      {error && <p role="alert">{error}</p>}
+      <p> 
+        มีอุปกรณ์ {items.length} รายการ · ว่าง {availableCount} 
+      </p>
+
+      <EquipmentList items={items} />
     </main>
   );
 }
+
+// const fetchItems = async () => {
+//   const res = await fetch("/api/items", {
+//     method: 'GET'
+//   });
+
+//   console.log('res => ',res);
+//   console.log('res.json => ',res.json())
+//   // const items =  await res.json();
+// }
+
+// fetchItems()

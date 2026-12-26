@@ -12,4 +12,18 @@
 //   - removeRequest(id)             DELETE /api/items/:id
 //   ทำสำเร็จแล้ว server ตอบ 204 ไม่มีเนื้อหา (ยกเว้นเพิ่ม) จึงไม่ต้อง res.json()
 
-export {};
+import type { Equipment } from "./types";
+
+// async await
+export const getItems = async (): Promise<Equipment[]> => {
+  const res = await fetch("/api/items", {
+    method: "GET",
+  });
+
+  if (!res.ok) {
+    throw new Error(`โหลดไม่สำเร็จ ${res.status}`);
+  }
+
+  const items: Equipment[] = await res.json();
+  return items;
+};
